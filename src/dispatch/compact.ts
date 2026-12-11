@@ -2,6 +2,10 @@ import { type Capsule } from "../capsule/intake.js";
 import { hash, index } from "../capsule/layout.js";
 import { checkHandover, type Ticket } from "./handover.js";
 
+export { packGrant, openGrant, packGrantDocument, parseGrant, createGrant, GRANT_BUDGET } from "./grant.js";
+export { packGrant as packAuthorization, openGrant as openAuthorization } from "./grant.js";
+export type { GrantBundle, GrantReceipt, Grant, GrantSpec, GrantSelector } from "./grant.js";
+
 export interface PackedFile {
   name: string;
   digest: string;

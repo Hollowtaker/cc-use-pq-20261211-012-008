@@ -9,6 +9,7 @@ import { changes } from "./quality/compare.js";
 import { csvReport, operatingReport } from "./quality/report.js";
 import { parsePlan, plan } from "./dispatch/plan.js";
 import { openBundle, packTicket, type Bundle } from "./dispatch/compact.js";
+import { openGrant, packGrantDocument, type GrantBundle } from "./dispatch/grant.js";
 import { acknowledge, checkHandover, handover, type Acknowledgment, type Ticket } from "./dispatch/handover.js";
 
 function batchNumber(raw: string): number {
@@ -102,6 +103,28 @@ async function operational(args: string[]): Promise<boolean> {
     operands(args, 3);
     const data = await readJson(manifest, 16 * 1024 * 1024 + 1) as Bundle;
     const checked = openBundle(data, first);
+    if (!checked.ok) process.exitCode = 1;
+    output(checked);
+    return true;
+  }
+  if (action === "pack-grant" || action === "pack-authorization") {
+    operands(args, 6);
+    const input = await loadManifest(manifest);
+    const document = await readJson(first, 1024 * 1024 + 128);
+    const grant = await readJson(second, 64 * 1024);
+    const cap = numeric(third);
+    const bundle = packGrantDocument(document, input, grant, cap);
+    await writeFile(fourth, JSON.stringify(bundle) + "\n", { flag: "wx" });
+    output({
+      command: action, indexDigest: bundle.indexDigest, records: bundle.scope.length,
+      sources: bundle.sources.length, bytes: Buffer.byteLength(JSON.stringify(bundle)), cap,
+    });
+    return true;
+  }
+  if (action === "open-grant" || action === "open-authorization") {
+    operands(args, 3);
+    const data = await readJson(manifest, 16 * 1024 * 1024 + 1) as GrantBundle;
+    const checked = openGrant(data, first);
     if (!checked.ok) process.exitCode = 1;
     output(checked);
     return true;

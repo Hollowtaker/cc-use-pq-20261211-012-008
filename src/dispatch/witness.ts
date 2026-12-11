@@ -41,6 +41,16 @@ function signed(facts: Witness["facts"]): string {
   return hash(Buffer.from(JSON.stringify(stable(facts)))).toString("hex");
 }
 
+export function witnessSignature(facts: Witness["facts"]): string {
+  return signed(facts);
+}
+
+export function witnessSignatureValid(witness: Witness | undefined | null): witness is Witness {
+  return !!witness && witness.protocol === "coating-witness/1" &&
+    typeof witness.signature === "string" && /^[a-f0-9]{64}$/.test(witness.signature) &&
+    !!witness.facts && signed(witness.facts) === witness.signature;
+}
+
 export function issue(input: Capsule[], number: number): Witness {
   const result = review(input);
   const batch = result.batches.find(({ trace }) => trace.number === number);

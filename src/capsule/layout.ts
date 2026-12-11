@@ -31,6 +31,14 @@ export interface Index {
   closed: boolean;
   material: string;
 }
+export interface DirectoryView {
+  serial: bigint;
+  count: number;
+  rowSize: number;
+  directoryEnd: number;
+  bodyEnd: number;
+  region: Buffer;
+}
 export interface Piece {
   slot: Slot;
   edition: number;
@@ -112,6 +120,18 @@ export function index(bytes: Buffer): Index {
     hash(bytes.subarray(0, head.bodyEnd)).subarray(0, 12).equals(trailer.subarray(4));
   if (!closed) issues.push({ code: "footer", location: Math.min(head.bodyEnd, bytes.length) });
   return { serial: head.serial, entries, issues, closed, material };
+}
+
+export function directoryView(bytes: Buffer): DirectoryView {
+  const head = header(bytes);
+  return {
+    serial: head.serial,
+    count: head.count,
+    rowSize,
+    directoryEnd: head.directoryEnd,
+    bodyEnd: head.bodyEnd,
+    region: bytes.subarray(headerSize, head.directoryEnd),
+  };
 }
 
 export function wrap(serial: bigint, pieces: readonly Piece[]): Buffer {
